@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book Viewer</title>
+<title>右開き・見開き本ビューアー</title>
 
 <style>
 html, body {
@@ -19,22 +19,36 @@ body {
     overflow: hidden;
 }
 
-/* 見開き表示：左右2ページ分のサイズ */
+/*
+  PageFlip自体は通常方向で動かし、ビューアー全体を左右反転することで
+  ページを右から左へめくる動きにする。
+*/
 #book {
     width: min(100vw, 800px);
     height: min(75vw, 600px);
     max-height: 100vh;
+    transform: scaleX(-1);
 }
 
 .page {
     background: white;
+    overflow: hidden;
 }
 
+/* 本体を反転した分、ページ画像だけを反転し直して文字を正しい向きに戻す */
 .page img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
+    transform: scaleX(-1);
+}
+
+@media (max-aspect-ratio: 1/1) {
+    #book {
+        width: min(100vw, 800px);
+        height: min(75vw, 600px);
+    }
 }
 </style>
 </head>
@@ -60,7 +74,8 @@ body {
         mobileScrollSupport: true,
         usePortrait: false,
         autoSize: true,
-        direction: "rtl"
+        flippingTime: 800,
+        useMouseEvents: true
     });
 
     pageFlip.loadFromHTML(bookElement.querySelectorAll(".page"));
