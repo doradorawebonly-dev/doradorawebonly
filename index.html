@@ -2,80 +2,76 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Book Viewer</title>
 <style>
 * { box-sizing: border-box; }
-html, body { margin: 0; width: 100%; height: 100%; background: #333; }
-body { display: flex; justify-content: center; align-items: center; overflow: hidden; }
-#stage { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
-/* 1ページ400×600px、見開き全体800×600px */
-#book {
-    width: 800px; height: 600px; flex: 0 0 auto;
-    /* 本全体を反転し、日本の本と同じ右綴じ配置にする */
-    transform: scaleX(-1) scale(var(--book-scale, 1));
-    transform-origin: center center;
+html, body { margin:0; width:100%; height:100%; background:#333; overflow:hidden; }
+body { display:flex; align-items:center; justify-content:center; }
+#stage {
+  width:100vw; height:100vh; height:100dvh;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; touch-action:pan-y;
 }
-.page { background: #fff; overflow: hidden; }
+#book { width:800px; height:600px; flex:0 0 auto; touch-action:pan-y; }
+.page { background:#fff; overflow:hidden; }
 .page img {
-    display: block; width: 100%; height: 100%; object-fit: contain;
-    /* 本全体の反転を相殺し、画像内の文字を正しい向きに保つ */
-    transform: scaleX(-1);
+  display:block; width:100%; height:100%; object-fit:contain;
+  pointer-events:none; user-select:none; -webkit-user-drag:none;
 }
-.blank-page { background: #fff; }
+.blank-page { background:#fff; }
 </style>
 </head>
 <body>
 <div id="stage">
-    <div id="book">
-        <!-- 1枚目は表紙。以降は本文をページ順に並べる -->
-        <div class="page"><img src="page001.jpg" alt="表紙"></div>
-        <div class="page"><img src="page002.jpg" alt="2ページ"></div>
-        <div class="page"><img src="page003.jpg" alt="3ページ"></div>
-        <div class="page"><img src="page004.jpg" alt="本文最終ページ"></div>
-    </div>
+  <div id="book">
+    <div class="page" data-density="hard"><img src="page001.jpg" alt="表紙"></div>
+    <!-- 右綴じ：2ページが右、3ページが左 -->
+    <div class="page"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
+    <div class="page"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
+    <div class="page blank-page" aria-label="白紙"></div>
+    <div class="page"><img src="page004.jpg" alt="4ページ"></div>
+    <div class="page blank-page" data-density="hard" aria-label="裏表紙（白紙）"></div>
+  </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 <script>
 (() => {
-    const bookElement = document.getElementById('book');
-    const stage = document.getElementById('stage');
-    const originalPages = [...bookElement.querySelectorAll('.page')];
+  const book = document.getElementById('book');
+  const stage = document.getElementById('stage');
 
-    // 最初と最後を表紙扱いにする。本文ページが奇数なら白紙を1枚補い、
-    // 最後に白紙の裏表紙を追加して、本文を必ず2ページずつ見開きにする。
-    const bodyPageCount = Math.max(0, originalPages.length - 1);
-    if (bodyPageCount % 2 === 1) {
-        const filler = document.createElement('div');
-        filler.className = 'page blank-page';
-        filler.setAttribute('aria-label', '白紙');
-        bookElement.appendChild(filler);
-    }
-    const backCover = document.createElement('div');
-    backCover.className = 'page blank-page';
-    backCover.setAttribute('aria-label', '裏表紙（白紙）');
-    bookElement.appendChild(backCover);
+  // 見開き全体（800×600）の比率を保ち、画面内に完全に収める。
+  function fitBook() {
+    const scale = Math.min(stage.clientWidth / 800, stage.clientHeight / 600, 1);
+    book.style.width = Math.floor(800 * scale) + 'px';
+    book.style.height = Math.floor(600 * scale) + 'px';
+  }
+  fitBook();
 
-    // スマホでも見開き状態を保ったまま、画面内に縮小する。
-    function fitBook() {
-        const scale = Math.min(stage.clientWidth / 800, stage.clientHeight / 600, 1);
-        bookElement.style.setProperty('--book-scale', String(Math.max(scale, 0.1)));
-    }
+  const pageFlip = new St.PageFlip(book, {
+    width:400, height:600,
+    size:'stretch',
+    minWidth:200, maxWidth:400,
+    minHeight:300, maxHeight:600,
+    showCover:true,
+    usePortrait:false,
+    autoSize:false,
+    mobileScrollSupport:false,
+    useMouseEvents:true,
+    drawShadow:true,
+    flippingTime:700,
+    swipeDistance:25
+  });
+
+  pageFlip.loadFromHTML(book.querySelectorAll('.page'));
+
+  window.addEventListener('resize', () => {
     fitBook();
-    window.addEventListener('resize', fitBook);
-
-    const pageFlip = new St.PageFlip(bookElement, {
-        width: 400,
-        height: 600,
-        size: 'fixed',
-        showCover: true,
-        usePortrait: false,
-        autoSize: false,
-        mobileScrollSupport: true,
-        drawShadow: true,
-        flippingTime: 800
-    });
-    pageFlip.loadFromHTML(bookElement.querySelectorAll('.page'));
+    pageFlip.update();
+  });
+  window.addEventListener('orientationchange', () => {
+    setTimeout(() => { fitBook(); pageFlip.update(); }, 200);
+  });
 })();
 </script>
 </body>
