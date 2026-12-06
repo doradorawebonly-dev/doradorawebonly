@@ -2,77 +2,75 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Book Viewer</title>
 <style>
 * { box-sizing: border-box; }
-html, body { margin:0; width:100%; height:100%; background:#333; overflow:hidden; }
-body { display:flex; align-items:center; justify-content:center; }
-#stage {
-  width:100vw; height:100vh; height:100dvh;
-  display:flex; align-items:center; justify-content:center;
-  overflow:hidden; touch-action:pan-y;
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: #333;
 }
-#book { width:800px; height:600px; flex:0 0 auto; touch-action:pan-y; }
-.page { background:#fff; overflow:hidden; }
+body {
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+#book {
+  width: min(100vw, 800px, 120svh);
+  aspect-ratio: 4 / 3;
+  height: auto;
+  max-height: 90svh;
+  margin: 0 auto;
+}
+.page {
+  background: #fff;
+  overflow: hidden;
+}
 .page img {
-  display:block; width:100%; height:100%; object-fit:contain;
-  pointer-events:none; user-select:none; -webkit-user-drag:none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
 }
-.blank-page { background:#fff; }
 </style>
 </head>
 <body>
-<div id="stage">
-  <div id="book">
-    <div class="page" data-density="hard"><img src="page001.jpg" alt="表紙"></div>
-    <!-- 右綴じ：2ページが右、3ページが左 -->
-    <div class="page"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
-    <div class="page"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
-    <div class="page blank-page" aria-label="白紙"></div>
-    <div class="page"><img src="page004.jpg" alt="4ページ"></div>
-    <div class="page blank-page" data-density="hard" aria-label="裏表紙（白紙）"></div>
-  </div>
+<div id="book">
+  <!-- 表紙は単独表示 -->
+  <div class="page"><img src="page001.jpg" alt="表紙"></div>
+
+  <!-- 右綴じ：見開きは左ページ(page003)→右ページ(page002)の順 -->
+  <div class="page"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
+  <div class="page"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
+
+  <!-- 最終画像は裏表紙ではなく本文最終ページ -->
+  <div class="page"><img src="page004.jpg" alt="本文最終ページ"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 <script>
-(() => {
-  const book = document.getElementById('book');
-  const stage = document.getElementById('stage');
-
-  // 見開き全体（800×600）の比率を保ち、画面内に完全に収める。
-  function fitBook() {
-    const scale = Math.min(stage.clientWidth / 800, stage.clientHeight / 600, 1);
-    book.style.width = Math.floor(800 * scale) + 'px';
-    book.style.height = Math.floor(600 * scale) + 'px';
-  }
-  fitBook();
-
-  const pageFlip = new St.PageFlip(book, {
-    width:400, height:600,
-    size:'stretch',
-    minWidth:200, maxWidth:400,
-    minHeight:300, maxHeight:600,
-    showCover:true,
-    usePortrait:false,
-    autoSize:false,
-    mobileScrollSupport:false,
-    useMouseEvents:true,
-    drawShadow:true,
-    flippingTime:700,
-    swipeDistance:25
-  });
-
-  pageFlip.loadFromHTML(book.querySelectorAll('.page'));
-
-  window.addEventListener('resize', () => {
-    fitBook();
-    pageFlip.update();
-  });
-  window.addEventListener('orientationchange', () => {
-    setTimeout(() => { fitBook(); pageFlip.update(); }, 200);
-  });
-})();
+const bookElement = document.getElementById('book');
+const pageFlip = new St.PageFlip(bookElement, {
+  width: 400,
+  height: 600,
+  size: 'stretch',
+  minWidth: 280,
+  maxWidth: 800,
+  minHeight: 360,
+  maxHeight: 1200,
+  showCover: true,
+  usePortrait: false,
+  autoSize: true,
+  mobileScrollSupport: false,
+  flippingTime: 700,
+  maxShadowOpacity: 0.35
+});
+pageFlip.loadFromHTML(document.querySelectorAll('.page'));
 </script>
 </body>
 </html>
