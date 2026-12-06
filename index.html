@@ -3,101 +3,87 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book Viewer（右開き）</title>
+<title>右開き・見開き本ビューアー</title>
+
 <style>
-* { box-sizing: border-box; }
 html, body {
-  margin: 0;
-  width: 100%;
-  min-height: 100%;
-  background: #333;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    background: #333;
 }
 body {
-  min-height: 100svh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
 }
+
+/*
+  PageFlip自体は通常方向で動かし、ビューアー全体を左右反転することで
+  ページを右から左へめくる動きにする。
+*/
 #book {
-  width: min(100vw, 800px, 120svh);
-  aspect-ratio: 4 / 3;
-  height: auto;
-  max-height: 90svh;
-  margin: 0 auto;
-  /* 1. 本全体（めくりアニメーション含む）を左右反転して右開きにする */
-  transform: scaleX(-1);
+    width: min(100vw, 800px);
+    height: min(75vw, 600px);
+    max-height: 100vh;
+    transform: scaleX(-1);
 }
+
 .page {
-  background: #fff;
-  overflow: hidden;
+    background: white;
+    overflow: hidden;
 }
-.page-content {
-  width: 100%;
-  height: 100%;
-  /* 2. 反転した親要素の中でコンテンツを再度反転させ、画像が鏡文字にならないよう元に戻す */
-  transform: scaleX(-1);
-}
+
+/* 本体を反転した分、ページ画像だけを反転し直して文字を正しい向きに戻す */
 .page img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  user-select: none;
-  -webkit-user-drag: none;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scaleX(-1);
 }
-/* 最終見開きの反対側（裏表紙側）を透明・非表示にする用 */
-.page.dummy-back {
-  background: transparent;
-  box-shadow: none !important;
+
+@media (max-aspect-ratio: 1/1) {
+    #book {
+        width: min(100vw, 800px);
+        height: min(75vw, 600px);
+    }
 }
 </style>
 </head>
 <body>
+
 <div id="book">
-  <!-- 1枚目：表紙（右開きなので画面の左側に単独表示される） -->
-  <div class="page">
-    <div class="page-content"><img src="page001.jpg" alt="表紙"></div>
-  </div>
-
-  <!-- 2・3枚目：最初に見開くページ（自然なページ番号順でOK） -->
-  <div class="page">
-    <div class="page-content"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
-  </div>
-  <div class="page">
-    <div class="page-content"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
-  </div>
-
-  <!-- 4枚目：本文最終ページ（見開きの右側に配置される） -->
-  <div class="page">
-    <div class="page-content"><img src="page004.jpg" alt="本文最終ページ"></div>
-  </div>
-
-  <!-- 5枚目：page004を見開き表示させるためのダミー（これがないとpage004が単独の裏表紙扱いになる） -->
-  <div class="page dummy-back">
-    <div class="page-content"></div>
-  </div>
+    <div class="page"><img src="page001.jpeg" alt="ページ1"></div>
+    <div class="page"><img src="page002.jpeg" alt="ページ2"></div>
+    <div class="page"><img src="page003.jpeg" alt="ページ3"></div>
+    <div class="page"><img src="page004.jpeg" alt="ページ4"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 <script>
-const bookElement = document.getElementById('book');
-const pageFlip = new St.PageFlip(bookElement, {
-  width: 400,
-  height: 600,
-  size: 'stretch',
-  minWidth: 280,
-  maxWidth: 800,
-  minHeight: 360,
-  maxHeight: 1200,
-  showCover: true,
-  usePortrait: false, // 常に2ページ見開きモードを維持
-  autoSize: true,
-  mobileScrollSupport: false,
-  flippingTime: 700,
-  maxShadowOpacity: 0.35
-});
-pageFlip.loadFromHTML(document.querySelectorAll('.page'));
+(() => {
+    const bookElement = document.getElementById("book");
+
+    const pageFlip = new St.PageFlip(bookElement, {
+        width: 400,
+        height: 600,
+        size: "stretch",
+        showCover: true,
+        mobileScrollSupport: true,
+        usePortrait: false,
+        autoSize: true,
+        flippingTime: 800,
+        useMouseEvents: true
+    });
+
+    pageFlip.loadFromHTML(bookElement.querySelectorAll(".page"));
+})();
 </script>
+
 </body>
 </html>
+```[cite: 1]
+
+実際の画像ファイル側も `page001.jpeg`〜`page004.jpeg` という拡張子になっているかご確認ください。ページ数が増える場合も同様に `.jpeg` に合わせて記述すればOKです[cite: 1]。
