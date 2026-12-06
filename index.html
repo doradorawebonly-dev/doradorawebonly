@@ -3,84 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>右開き・見開き本ビューアー</title>
-
+<title>Book Viewer</title>
 <style>
-html, body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    background: #333;
-}
-body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-}
-
-/*
-  PageFlip自体は通常方向で動かし、ビューアー全体を左右反転することで
-  ページを右から左へめくる動きにする。
-*/
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; height: 100%; background: #333; }
+body { display: flex; justify-content: center; align-items: center; overflow: hidden; }
+#stage { width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+/* 1ページ400×600px、見開き全体800×600px */
 #book {
-    width: min(100vw, 800px);
-    height: min(75vw, 600px);
-    max-height: 100vh;
-    transform: scaleX(-1);
+    width: 800px; height: 600px; flex: 0 0 auto;
+    /* 本全体を反転し、日本の本と同じ右綴じ配置にする */
+    transform: scaleX(-1) scale(var(--book-scale, 1));
+    transform-origin: center center;
 }
-
-.page {
-    background: white;
-    overflow: hidden;
-}
-
-/* 本体を反転した分、ページ画像だけを反転し直して文字を正しい向きに戻す */
+.page { background: #fff; overflow: hidden; }
 .page img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
+    display: block; width: 100%; height: 100%; object-fit: contain;
+    /* 本全体の反転を相殺し、画像内の文字を正しい向きに保つ */
     transform: scaleX(-1);
 }
-
-@media (max-aspect-ratio: 1/1) {
-    #book {
-        width: min(100vw, 800px);
-        height: min(75vw, 600px);
-    }
-}
+.blank-page { background: #fff; }
 </style>
 </head>
 <body>
-
-<div id="book">
-    <div class="page"><img src="page001.jpg" alt="ページ1"></div>
-    <div class="page"><img src="page002.jpg" alt="ページ2"></div>
-    <div class="page"><img src="page003.jpg" alt="ページ3"></div>
-    <div class="page"><img src="page004.jpg" alt="ページ4"></div>
+<div id="stage">
+    <div id="book">
+        <!-- 1枚目は表紙。以降は本文をページ順に並べる -->
+        <div class="page"><img src="page001.jpg" alt="表紙"></div>
+        <div class="page"><img src="page002.jpg" alt="2ページ"></div>
+        <div class="page"><img src="page003.jpg" alt="3ページ"></div>
+        <div class="page"><img src="page004.jpg" alt="本文最終ページ"></div>
+    </div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 <script>
 (() => {
-    const bookElement = document.getElementById("book");
+    const bookElement = document.getElementById('book');
+    const stage = document.getElementById('stage');
+    const originalPages = [...bookElement.querySelectorAll('.page')];
+
+    // 最初と最後を表紙扱いにする。本文ページが奇数なら白紙を1枚補い、
+    // 最後に白紙の裏表紙を追加して、本文を必ず2ページずつ見開きにする。
+    const bodyPageCount = Math.max(0, originalPages.length - 1);
+    if (bodyPageCount % 2 === 1) {
+        const filler = document.createElement('div');
+        filler.className = 'page blank-page';
+        filler.setAttribute('aria-label', '白紙');
+        bookElement.appendChild(filler);
+    }
+    const backCover = document.createElement('div');
+    backCover.className = 'page blank-page';
+    backCover.setAttribute('aria-label', '裏表紙（白紙）');
+    bookElement.appendChild(backCover);
+
+    // スマホでも見開き状態を保ったまま、画面内に縮小する。
+    function fitBook() {
+        const scale = Math.min(stage.clientWidth / 800, stage.clientHeight / 600, 1);
+        bookElement.style.setProperty('--book-scale', String(Math.max(scale, 0.1)));
+    }
+    fitBook();
+    window.addEventListener('resize', fitBook);
 
     const pageFlip = new St.PageFlip(bookElement, {
         width: 400,
         height: 600,
-        size: "stretch",
+        size: 'fixed',
         showCover: true,
-        mobileScrollSupport: true,
         usePortrait: false,
-        autoSize: true,
-        flippingTime: 800,
-        useMouseEvents: true
+        autoSize: false,
+        mobileScrollSupport: true,
+        drawShadow: true,
+        flippingTime: 800
     });
-
-    pageFlip.loadFromHTML(bookElement.querySelectorAll(".page"));
+    pageFlip.loadFromHTML(bookElement.querySelectorAll('.page'));
 })();
 </script>
-
 </body>
 </html>
