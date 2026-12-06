@@ -2,21 +2,33 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>右開き・見開き本ビューアー</title>
 
 <style>
 html, body {
     margin: 0;
+    padding: 0;
     width: 100%;
-    height: 100%;
+    height: 100dvh; /* iOS Safariのアドレスバーを考慮した高さ */
     background: #333;
+    overflow: hidden;
+    touch-action: none; /* ブラウザ標準のスクロールやズームを防止 */
 }
+
 body {
     display: flex;
     justify-content: center;
     align-items: center;
-    overflow: hidden;
+}
+
+/* ビューアーを包むコンテナ（画面サイズに合わせて自動調整） */
+#book-container {
+    width: 96vw;
+    height: 92dvh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
 }
 
 /*
@@ -24,9 +36,8 @@ body {
   ページを右から左へめくる動きにする。
 */
 #book {
-    width: min(100vw, 800px);
-    height: min(75vw, 600px);
-    max-height: 100vh;
+    width: 100%;
+    height: 100%;
     transform: scaleX(-1);
 }
 
@@ -42,23 +53,21 @@ body {
     height: 100%;
     object-fit: contain;
     transform: scaleX(-1);
-}
-
-@media (max-aspect-ratio: 1/1) {
-    #book {
-        width: min(100vw, 800px);
-        height: min(75vw, 600px);
-    }
+    pointer-events: none; /* 画像の長押しメニューなどを防止 */
+    user-select: none;
+    -webkit-user-select: none;
 }
 </style>
 </head>
 <body>
 
-<div id="book">
-    <div class="page"><img src="page001.jpeg" alt="ページ1"></div>
-    <div class="page"><img src="page002.jpeg" alt="ページ2"></div>
-    <div class="page"><img src="page003.jpeg" alt="ページ3"></div>
-    <div class="page"><img src="page004.jpeg" alt="ページ4"></div>
+<div id="book-container">
+    <div id="book">
+        <div class="page"><img src="page001.jpeg" alt="ページ1"></div>
+        <div class="page"><img src="page002.jpeg" alt="ページ2"></div>
+        <div class="page"><img src="page003.jpeg" alt="ページ3"></div>
+        <div class="page"><img src="page004.jpeg" alt="ページ4"></div>
+    </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
@@ -67,23 +76,31 @@ body {
     const bookElement = document.getElementById("book");
 
     const pageFlip = new St.PageFlip(bookElement, {
-        width: 400,
-        height: 600,
+        width: 400, // 1ページあたりの基準幅（画像の縦横比に合わせると綺麗になります）
+        height: 600, // 1ページあたりの基準高さ
         size: "stretch",
+        minWidth: 150,
+        maxWidth: 1200,
+        minHeight: 200,
+        maxHeight: 1600,
         showCover: true,
-        mobileScrollSupport: true,
-        usePortrait: false,
+        mobileScrollSupport: false, // iOSでの誤動作防止のためfalse推奨
+        usePortrait: false, // 常に2ページ見開きを維持（スマホ縦で1ページ表示にしたい場合はtrue）
         autoSize: true,
-        flippingTime: 800,
+        flippingTime: 600,
         useMouseEvents: true
     });
 
     pageFlip.loadFromHTML(bookElement.querySelectorAll(".page"));
+
+    // iPhoneで画面を回転させた時にサイズを再計算させる
+    window.addEventListener("orientationchange", () => {
+        setTimeout(() => {
+            pageFlip.update();
+        }, 300);
+    });
 })();
 </script>
 
 </body>
 </html>
-```[cite: 1]
-
-実際の画像ファイル側も `page001.jpeg`〜`page004.jpeg` という拡張子になっているかご確認ください。ページ数が増える場合も同様に `.jpeg` に合わせて記述すればOKです[cite: 1]。
