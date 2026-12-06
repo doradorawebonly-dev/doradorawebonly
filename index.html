@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book Viewer</title>
+<title>Book Viewer（右開き）</title>
 <style>
 * { box-sizing: border-box; }
 html, body {
@@ -25,10 +25,18 @@ body {
   height: auto;
   max-height: 90svh;
   margin: 0 auto;
+  /* 1. 本全体（めくりアニメーション含む）を左右反転して右開きにする */
+  transform: scaleX(-1);
 }
 .page {
   background: #fff;
   overflow: hidden;
+}
+.page-content {
+  width: 100%;
+  height: 100%;
+  /* 2. 反転した親要素の中でコンテンツを再度反転させ、画像が鏡文字にならないよう元に戻す */
+  transform: scaleX(-1);
 }
 .page img {
   display: block;
@@ -38,20 +46,39 @@ body {
   user-select: none;
   -webkit-user-drag: none;
 }
+/* 最終見開きの反対側（裏表紙側）を透明・非表示にする用 */
+.page.dummy-back {
+  background: transparent;
+  box-shadow: none !important;
+}
 </style>
 </head>
 <body>
 <div id="book">
-  <!-- 表紙は単独表示 -->
-  <div class="page"><img src="page001.jpg" alt="表紙"></div>
+  <!-- 1枚目：表紙（右開きなので画面の左側に単独表示される） -->
+  <div class="page">
+    <div class="page-content"><img src="page001.jpg" alt="表紙"></div>
+  </div>
 
-  <!-- 右綴じ：見開きは左ページ(page003)→右ページ(page002)の順 -->
-  <div class="page"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
-  <div class="page"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
+  <!-- 2・3枚目：最初に見開くページ（自然なページ番号順でOK） -->
+  <div class="page">
+    <div class="page-content"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
+  </div>
+  <div class="page">
+    <div class="page-content"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
+  </div>
 
-  <!-- 最終画像は裏表紙ではなく本文最終ページ -->
-  <div class="page"><img src="page004.jpg" alt="本文最終ページ"></div>
+  <!-- 4枚目：本文最終ページ（見開きの右側に配置される） -->
+  <div class="page">
+    <div class="page-content"><img src="page004.jpg" alt="本文最終ページ"></div>
+  </div>
+
+  <!-- 5枚目：page004を見開き表示させるためのダミー（これがないとpage004が単独の裏表紙扱いになる） -->
+  <div class="page dummy-back">
+    <div class="page-content"></div>
+  </div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 <script>
 const bookElement = document.getElementById('book');
@@ -64,7 +91,7 @@ const pageFlip = new St.PageFlip(bookElement, {
   minHeight: 360,
   maxHeight: 1200,
   showCover: true,
-  usePortrait: false,
+  usePortrait: false, // 常に2ページ見開きモードを維持
   autoSize: true,
   mobileScrollSupport: false,
   flippingTime: 700,
