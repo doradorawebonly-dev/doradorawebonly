@@ -2,105 +2,88 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>右開き・見開き本ビューアー</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Viewer（右開き）</title>
 <style>
+* { box-sizing: border-box; }
 html, body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    height: 100dvh; /* iOS Safariのアドレスバーを考慮した高さ */
-    background: #333;
-    overflow: hidden;
-    touch-action: none; /* ブラウザ標準のスクロールやズームを防止 */
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: #333;
 }
-
 body {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
 }
-
-/* ビューアーを包むコンテナ（画面サイズに合わせて自動調整） */
-#book-container {
-    width: 96vw;
-    height: 92dvh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+#stage {
+  width: min(96vw, calc(96svh * 2358 / 1663));
 }
-
-/*
-  PageFlip自体は通常方向で動かし、ビューアー全体を左右反転することで
-  ページを右から左へめくる動きにする。
-*/
-#book {
-    width: 100%;
-    height: 100%;
-    transform: scaleX(-1);
-}
-
 .page {
-    background: white;
-    overflow: hidden;
+  background: #fff;
+  overflow: hidden;
 }
-
-/* 本体を反転した分、ページ画像だけを反転し直して文字を正しい向きに戻す */
+.page-content {
+  width: 100%;
+  height: 100%;
+}
 .page img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    transform: scaleX(-1);
-    pointer-events: none; /* 画像の長押しメニューなどを防止 */
-    user-select: none;
-    -webkit-user-select: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 </style>
 </head>
 <body>
-
-<div id="book-container">
-    <div id="book">
-        <div class="page"><img src="page001.jpeg" alt="ページ1"></div>
-        <div class="page"><img src="page002.jpeg" alt="ページ2"></div>
-        <div class="page"><img src="page003.jpeg" alt="ページ3"></div>
-        <div class="page"><img src="page004.jpeg" alt="ページ4"></div>
-    </div>
+<div id="stage">
+<div id="book">
+  <div class="page">
+    <div class="page-content"><img src="page004.jpg" alt="4ページ（本文最終ページ）"></div>
+  </div>
+  <div class="page">
+    <div class="page-content"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
+  </div>
+  <div class="page">
+    <div class="page-content"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
+  </div>
+  <div class="page">
+    <div class="page-content"><img src="page001.jpg" alt="表紙"></div>
+  </div>
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
 <script>
-(() => {
-    const bookElement = document.getElementById("book");
+const bookElement = document.getElementById('book');
+const pages = document.querySelectorAll('.page');
+const pageFlip = new St.PageFlip(bookElement, {
+  width: 1179,
+  height: 1663,
+  size: 'stretch',
+  minWidth: 100,
+  maxWidth: 2000,
+  minHeight: 100,
+  maxHeight: 3000,
+  showCover: true,
+  usePortrait: false, // 常に2ページ見開きモードを維持
+  autoSize: true,
+  mobileScrollSupport: false,
+  flippingTime: 700,
+  maxShadowOpacity: 0.35,
+  startPage: pages.length - 1
+});
+pageFlip.loadFromHTML(pages);
 
-    const pageFlip = new St.PageFlip(bookElement, {
-        width: 400, // 1ページあたりの基準幅（画像の縦横比に合わせると綺麗になります）
-        height: 600, // 1ページあたりの基準高さ
-        size: "stretch",
-        minWidth: 150,
-        maxWidth: 1200,
-        minHeight: 200,
-        maxHeight: 1600,
-        showCover: true,
-        mobileScrollSupport: false, // iOSでの誤動作防止のためfalse推奨
-        usePortrait: false, // 常に2ページ見開きを維持（スマホ縦で1ページ表示にしたい場合はtrue）
-        autoSize: true,
-        flippingTime: 600,
-        useMouseEvents: true
-    });
-
-    pageFlip.loadFromHTML(bookElement.querySelectorAll(".page"));
-
-    // iPhoneで画面を回転させた時にサイズを再計算させる
-    window.addEventListener("orientationchange", () => {
-        setTimeout(() => {
-            pageFlip.update();
-        }, 300);
-    });
-})();
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') pageFlip.flipPrev();
+  if (e.key === 'ArrowRight') pageFlip.flipNext();
+});
 </script>
-
 </body>
 </html>
