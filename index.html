@@ -2,21 +2,54 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>テスト</title>
+<title>見開きテスト</title>
+
 <style>
-img{
-  max-width:100%;
-  display:block;
-  margin:auto;
+body{
+    background:#333;
+    margin:0;
+}
+
+.spread{
+    display:flex;
+    justify-content:center;
+    gap:0;
+    margin:30px auto;
+}
+
+.spread img{
+    width:45%;
+    max-width:700px;
+    box-shadow:0 0 15px rgba(0,0,0,.5);
+}
+
+.cover{
+    text-align:center;
+    margin:30px;
+}
+
+.cover img{
+    width:45%;
+    max-width:700px;
+    box-shadow:0 0 15px rgba(0,0,0,.5);
 }
 </style>
 </head>
+
 <body>
 
-<img src="page001.jpg">
-<img src="page002.jpg">
-<img src="page003.jpg">
-<img src="page004.jpg">
+<div class="cover">
+    <img src="page001.jpg">
+</div>
+
+<div class="spread">
+    <img src="page002.jpg">
+    <img src="page003.jpg">
+</div>
+
+<div class="cover">
+    <img src="page004.jpg">
+</div>
 
 </body>
 </html>
