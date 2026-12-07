@@ -1,89 +1,136 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Book Viewer（右開き）</title>
-<style>
-* { box-sizing: border-box; }
-html, body {
-  margin: 0;
-  width: 100%;
-  min-height: 100%;
-  background: #333;
-}
-body {
-  min-height: 100svh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-}
-#stage {
-  width: min(96vw, calc(96svh * 2358 / 1663));
-}
-.page {
-  background: #fff;
-  overflow: hidden;
-}
-.page-content {
-  width: 100%;
-  height: 100%;
-}
-.page img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  user-select: none;
-  -webkit-user-drag: none;
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>認証ページ</title>
+  <style>
+    body {
+      font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: #f4f4f6;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .container {
+      background-color: #ffffff;
+      padding: 36px 28px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+    }
+    .description {
+      font-size: 14px;
+      line-height: 1.8;
+      margin-bottom: 24px;
+      text-align: left;
+      background-color: #f9f9fb;
+      padding: 16px;
+      border-radius: 6px;
+      border-left: 4px solid #666;
+    }
+    .hint {
+      font-size: 14px;
+      margin-bottom: 24px;
+      padding: 12px;
+      background-color: #fff8f8;
+      border: 1px solid #f0dada;
+      border-radius: 6px;
+      color: #555;
+    }
+    .hint strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #333;
+    }
+    .input-group {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    input[type="password"], input[type="text"] {
+      padding: 10px 14px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 60%;
+      box-sizing: border-box;
+    }
+    button {
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: bold;
+      color: #fff;
+      background-color: #444;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      background-color: #222;
+    }
+    .error-msg {
+      color: #d93025;
+      font-size: 13px;
+      min-height: 20px;
+      margin: 0;
+    }
+  </style>
 </head>
 <body>
-<div id="stage">
-<div id="book">
-  <div class="page">
-    <div class="page-content"><img src="page004.jpg" alt="4ページ（本文最終ページ）"></div>
-  </div>
-  <div class="page">
-    <div class="page-content"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
-  </div>
-  <div class="page">
-    <div class="page-content"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
-  </div>
-  <div class="page">
-    <div class="page-content"><img src="page001.jpg" alt="表紙"></div>
-  </div>
-</div>
-</div>
 
-<script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
-<script>
-const bookElement = document.getElementById('book');
-const pages = document.querySelectorAll('.page');
-const pageFlip = new St.PageFlip(bookElement, {
-  width: 1179,
-  height: 1663,
-  size: 'stretch',
-  minWidth: 100,
-  maxWidth: 2000,
-  minHeight: 100,
-  maxHeight: 3000,
-  showCover: true,
-  usePortrait: false, // 常に2ページ見開きモードを維持
-  autoSize: true,
-  mobileScrollSupport: false,
-  flippingTime: 700,
-  maxShadowOpacity: 0.35,
-  startPage: pages.length - 1
-});
-pageFlip.loadFromHTML(pages);
+  <div class="container">
+    <div class="description">
+      こちらはR18ドラドラアンソロジーの訂正ペーパー閲覧用のページになります。<br>
+      覚えのない方はお戻りください。
+    </div>
 
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'ArrowLeft') pageFlip.flipPrev();
-  if (e.key === 'ArrowRight') pageFlip.flipNext();
-});
-</script>
+    <div class="hint">
+      <strong>パスワードのヒント</strong>
+      「こんなはずでは様の目次でのページ」
+    </div>
+
+    <form id="authForm">
+      <div class="input-group">
+        <input type="text" id="passwordInput" inputmode="numeric" placeholder="半角数字で入力" required>
+        <button type="submit">入室する</button>
+      </div>
+      <p id="errorMsg" class="error-msg"></p>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById('authForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // 入力された文字を取得（全角数字で入力された場合も半角に自動変換して判定）
+      const rawInput = document.getElementById('passwordInput').value.trim();
+      const normalizedInput = rawInput.replace(/[０-９]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      });
+
+      const correctPass = "39";
+      const targetUrl = "https://doradorawebonly-dev.github.io/doradorawebonly/teisei";
+
+      if (normalizedInput === correctPass) {
+        // パスワード一致でリダイレクト
+        window.location.href = targetUrl;
+      } else {
+        // 不一致の場合のエラー表示
+        document.getElementById('errorMsg').textContent = "パスワードが違います。";
+      }
+    });
+  </script>
+
 </body>
 </html>
