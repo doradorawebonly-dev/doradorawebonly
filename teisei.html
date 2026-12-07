@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Viewer（右開き）</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+  background: #333;
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+#stage {
+  width: min(96vw, calc(96svh * 2358 / 1663));
+}
+.page {
+  background: #fff;
+  overflow: hidden;
+}
+.page-content {
+  width: 100%;
+  height: 100%;
+}
+.page img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="book">
+  <div class="page">
+    <div class="page-content"><img src="page004.jpg" alt="4ページ（本文最終ページ）"></div>
+  </div>
+  <div class="page">
+    <div class="page-content"><img src="page003.jpg" alt="3ページ（見開き左）"></div>
+  </div>
+  <div class="page">
+    <div class="page-content"><img src="page002.jpg" alt="2ページ（見開き右）"></div>
+  </div>
+  <div class="page">
+    <div class="page-content"><img src="page001.jpg" alt="表紙"></div>
+  </div>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/page-flip/dist/js/page-flip.browser.min.js"></script>
+<script>
+const bookElement = document.getElementById('book');
+const pages = document.querySelectorAll('.page');
+const pageFlip = new St.PageFlip(bookElement, {
+  width: 1179,
+  height: 1663,
+  size: 'stretch',
+  minWidth: 100,
+  maxWidth: 2000,
+  minHeight: 100,
+  maxHeight: 3000,
+  showCover: true,
+  usePortrait: false, // 常に2ページ見開きモードを維持
+  autoSize: true,
+  mobileScrollSupport: false,
+  flippingTime: 700,
+  maxShadowOpacity: 0.35,
+  startPage: pages.length - 1
+});
+pageFlip.loadFromHTML(pages);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft') pageFlip.flipPrev();
+  if (e.key === 'ArrowRight') pageFlip.flipNext();
+});
+</script>
+</body>
+</html>
